@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Informasi Dusun (SI-DUSUN)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+
+    <div class="flex h-screen overflow-hidden">
+        <!-- SIDEBAR -->
+        <div class="w-64 bg-slate-800 text-white flex flex-col justify-between hidden md:flex">
+            <div>
+                <!-- Logo & Judul -->
+                <div class="p-5 flex items-center gap-3 border-b border-slate-700">
+                    <div class="bg-emerald-500 p-2 rounded-lg text-white">
+                        <i class="fa-solid fa-house-chimney fa-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg leading-tight">SID</h1>
+                        <p class="text-xs text-slate-400">Sistem Informasi Dusun</p>
+                    </div>
+                </div>
+                <!-- Menu Navigasi -->
+                <nav class="p-4 space-y-2">
+                    <button onclick="switchTab('dashboard')" id="btn-dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg bg-emerald-600 text-white font-medium transition">
+                        <i class="fa-solid fa-chart-pie w-5"></i> Dashboard
+                    </button>
+                    <button onclick="switchTab('berita')" id="btn-berita" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-white transition">
+                        <i class="fa-solid fa-newspaper w-5"></i> Berita Kegiatan
+                    </button>
+                    <button onclick="switchTab('warga')" id="btn-warga" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-white transition">
+                        <i class="fa-solid fa-users w-5"></i> Data Warga
+                    </button>
+                    <button onclick="switchTab('pekerjaan')" id="btn-pekerjaan" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-white transition">
+                        <i class="fa-solid fa-briefcase w-5"></i> Data Pekerjaan
+                    </button>
+                    <button onclick="switchTab('bantuan')" id="btn-bantuan" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-white transition">
+                        <i class="fa-solid fa-hand-holding-heart w-5"></i> Bansos / Bantuan
+                    </button>
+                </nav>
+            </div>
+            <div class="p-4 border-t border-slate-700 text-center text-xs text-slate-500">
+                &copy; SID V~0.1
+            </div>
+        </div>
+
+        <!-- MAIN CONTENT AREA -->
+        <div class="flex-1 flex flex-col overflow-y-auto">
+            <!-- Topbar / Header -->
+            <header class="bg-white shadow-sm px-6 py-4 flex justify-between items-center">
+                <h2 id="page-title" class="text-xl font-bold text-gray-800">Dashboard Utama</h2>
+                <div class="flex items-center gap-3">
+                    <span class="text-sm text-gray-600 font-medium">Halo, Admin SID</span>
+                    <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=80&q=80" alt="Avatar" class="w-8 h-8 rounded-full object-cover border-2 border-emerald-500">
+                </div>
+            </header>
+
+            <!-- KONTEN DINAMIS -->
+            <main class="p-6 max-w-7xl w-full mx-auto space-y-6">
+
+                <!-- TAB 1: DASHBOARD -->
+                <div id="tab-dashboard" class="tab-content space-y-6">
+                    <!-- Ringkasan Statistik -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-500 font-medium">Total Warga</p>
+                                <h3 id="stat-warga" class="text-2xl font-bold text-gray-800 mt-1">0</h3>
+                            </div>
+                            <div class="bg-blue-100 p-3 rounded-lg text-blue-600"><i class="fa-solid fa-users text-xl"></i></div>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-500 font-medium">Jenis Pekerjaan</p>
+                                <h3 id="stat-pekerjaan" class="text-2xl font-bold text-gray-800 mt-1">0</h3>
+                            </div>
+                            <div class="bg-amber-100 p-3 rounded-lg text-amber-600"><i class="fa-solid fa-briefcase text-xl"></i></div>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-500 font-medium">Program Bantuan</p>
+                                <h3 id="stat-bantuan" class="text-2xl font-bold text-gray-800 mt-1">0</h3>
+                            </div>
+                            <div class="bg-emerald-100 p-3 rounded-lg text-emerald-600"><i class="fa-solid fa-hand-holding-heart text-xl"></i></div>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-500 font-medium">Agenda Berita</p>
+                                <h3 id="stat-berita" class="text-2xl font-bold text-gray-800 mt-1">0</h3>
+                            </div>
+                            <div class="bg-purple-100 p-3 rounded-lg text-purple-600"><i class="fa-solid fa-newspaper text-xl"></i></div>
+                        </div>
+                    </div>
+
+                    <!-- FOTO KEGIATAN WARGA (DARI BERITA) -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="font-bold text-gray-700"><i class="fa-solid fa-images text-purple-500 mr-2"></i>Dokumentasi Kegiatan Warga Terbaru</h4>
+                            <button onclick="switchTab('berita')" class="text-xs text-emerald-600 hover:underline font-semibold">Kelola Berita &rarr;</button>
+                        </div>
+                        <div id="dashboard-galeri-berita" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <!-- Diisi Otomatis oleh JS -->
+                        </div>
+                    </div>
+
+                    <!-- Grafik Section -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
+                            <h4 class="font-bold text-gray-700 mb-4"><i class="fa-solid fa-chart-bar text-amber-500 mr-2"></i>Statistik Pekerjaan Warga</h4>
+                            <div class="h-64"><canvas id="chartPekerjaan"></canvas></div>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
+                            <h4 class="font-bold text-gray-700 mb-4"><i class="fa-solid fa-chart-pie text-emerald-500 mr-2"></i>Penerima Manfaat Bantuan</h4>
+                            <div class="h-64 flex justify-center"><canvas id="chartBantuan"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: BERITA KEGIATAN -->
+                <div id="tab-berita" class="tab-content hidden space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-lg font-bold text-gray-700">Manajemen Berita & Kegiatan</h3>
+                        <button onclick="openModal('berita')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition shadow-sm"><i class="fa-solid fa-plus"></i> Tambah Berita</button>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-600 font-semibold text-sm border-b border-gray-100">
+                                    <th class="p-4">Foto</th>
+                                    <th class="p-4">Tanggal</th>
+                                    <th class="p-4">Judul Kegiatan</th>
+                                    <th class="p-4">Deskripsi / Lokasi</th>
+                                    <th class="p-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-berita-body" class="text-gray-600 text-sm divide-y divide-gray-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 3: DATA WARGA -->
+                <div id="tab-warga" class="tab-content hidden space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-lg font-bold text-gray-700">Manajemen Data Jumlah Warga</h3>
+                        <button onclick="openModal('warga')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition shadow-sm"><i class="fa-solid fa-plus"></i> Tambah Wilayah/RT</button>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-600 font-semibold text-sm border-b border-gray-100">
+                                    <th class="p-4">Nama RT / Wilayah</th>
+                                    <th class="p-4">Jumlah Warga (Jiwa)</th>
+                                    <th class="p-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-warga-body" class="text-gray-600 text-sm divide-y divide-gray-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 4: DATA PEKERJAAN -->
+                <div id="tab-pekerjaan" class="tab-content hidden space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-lg font-bold text-gray-700">Manajemen Data Pekerjaan</h3>
+                        <button onclick="openModal('pekerjaan')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition shadow-sm"><i class="fa-solid fa-plus"></i> Tambah Pekerjaan</button>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-600 font-semibold text-sm border-b border-gray-100">
+                                    <th class="p-4">Nama Pekerjaan</th>
+                                    <th class="p-4">Rata-rata Penghasilan</th>
+                                    <th class="p-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-pekerjaan-body" class="text-gray-600 text-sm divide-y divide-gray-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 5: BANTUAN -->
+                <div id="tab-bantuan" class="tab-content hidden space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-lg font-bold text-gray-700">Manajemen Data Bantuan Sosial</h3>
+                        <button onclick="openModal('bantuan')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition shadow-sm"><i class="fa-solid fa-plus"></i> Tambah Bantuan</button>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-600 font-semibold text-sm border-b border-gray-100">
+                                    <th class="p-4">Nama Bantuan</th>
+                                    <th class="p-4">Jenis Bantuan</th>
+                                    <th class="p-4">Jumlah Penerima (KK)</th>
+                                    <th class="p-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-bantuan-body" class="text-gray-600 text-sm divide-y divide-gray-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL POPUP FORM -->
+    <div id="crud-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-xl shadow-xl max-w-md w-full overflow-hidden">
+            <div class="bg-slate-800 text-white p-4 flex justify-between items-center">
+                <h5 id="modal-title" class="font-bold">Tambah Data</h5>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-white transition"><i class="fa-solid fa-xmark fa-lg"></i></button>
+            </div>
+            <form id="modal-form" onsubmit="saveData(event)" class="p-6 space-y-4">
+                <input type="hidden" id="form-id">
+                <input type="hidden" id="form-type">
+
+                <div id="dynamic-inputs" class="space-y-4"></div>
+
+                <div class="flex justify-end gap-2 pt-4 border-t border-gray-100">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 transition">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-medium transition">Simpan Data</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // Data Dummy bawaan internet (Akan digantikan file unggahan lokal jika user melakukan input berkas baru)
+        let dataBawaan = {
+            berita: [
+                { id: 1, tanggal: "2026-05-10", judul: "Kerja Bakti Bersih Selokan", deskripsi: "Dilaksanakan di lingkungan RT 02 s/d RT 04 untuk mencegah banjir.", foto: "https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=500&q=80" },
+                { id: 2, tanggal: "2026-05-24", judul: "Posyandu Balita & Lansia Mawar", deskripsi: "Pemeriksaan kesehatan rutin bulanan gratis di Balai Dusun.", foto: "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=500&q=80" }
+            ],
+            warga: [
+                { id: 1, nama: "RT 01 / RW 01", jumlah: 150 },
+                { id: 2, nama: "RT 02 / RW 01", jumlah: 185 }
+            ],
+            pekerjaan: [
+                { id: 1, nama: "Petani/Pekebun", penghasilan: 2500000 },
+                { id: 2, nama: "Karyawan Swasta", penghasilan: 4200000 }
+            ],
+            bantuan: [
+                { id: 1, nama: "BLT Dana Desa", jenis: "Uang Tunai", penerima: 45 },
+                { id: 2, nama: "Bantuan Pangan Beras", jenis: "Sembako", penerima: 85 }
+            ]
+        };
+
+        // Memuat State dari localStorage biar tidak hilang saat reload
+        let state = JSON.parse(localStorage.getItem('SI_DUSUN_DATA')) || dataBawaan;
+        
+        // Variable bantu menampung string Base64 file gambar yang sedang diproses
+        let currentUploadedPhotoBase64 = "";
+
+        function simpanKeLocalStorage() {
+            localStorage.setItem('SI_DUSUN_DATA', JSON.stringify(state));
+        }
+
+        let chartPek, chartBan;
+
+        window.onload = function() {
+            renderAllTables();
+            updateDashboardStats();
+            renderDashboardGaleri();
+            initCharts();
+        };
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            const titles = {
+                dashboard: 'Dashboard Utama',
+                berita: 'Data Berita & Kegiatan',
+                warga: 'Data Jumlah Penduduk',
+                pekerjaan: 'Data Profil Pekerjaan',
+                bantuan: 'Data Distribusi Bantuan'
+            };
+            document.getElementById('page-title').innerText = titles[tabName];
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-emerald-600', 'text-white');
+                btn.classList.add('text-slate-300', 'hover:bg-slate-700');
+            });
+            const activeBtn = document.getElementById(`btn-${tabName}`);
+            activeBtn.classList.remove('text-slate-300', 'hover:bg-slate-700');
+            activeBtn.classList.add('bg-emerald-600', 'text-white');
+        }
+
+        function updateDashboardStats() {
+            const totalWarga = state.warga.reduce((sum, item) => sum + parseInt(item.jumlah), 0);
+            document.getElementById('stat-warga').innerText = `${totalWarga} Jiwa`;
+            document.getElementById('stat-pekerjaan').innerText = state.pekerjaan.length;
+            document.getElementById('stat-bantuan').innerText = state.bantuan.length;
+            document.getElementById('stat-berita').innerText = state.berita.length;
+        }
+
+        function renderDashboardGaleri() {
+            const galeriContainer = document.getElementById('dashboard-galeri-berita');
+            if(state.berita.length === 0) {
+                galeriContainer.innerHTML = `<p class="col-span-full text-center text-sm text-gray-400 py-6">Belum ada dokumentasi kegiatan warga.</p>`;
+                return;
+            }
+
+            galeriContainer.innerHTML = state.berita.map(b => `
+                <div class="bg-gray-50 border border-gray-100 rounded-xl overflow-hidden shadow-2xs group hover:shadow-xs transition">
+                    <div class="h-44 overflow-hidden relative bg-gray-200">
+                        <img src="${b.foto || 'https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?auto=format&fit=crop&w=500&q=80'}" 
+                             alt="${b.judul}" 
+                             class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        <span class="absolute top-3 left-3 bg-slate-900/70 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-1 rounded">
+                            ${b.tanggal}
+                        </span>
+                    </div>
+                    <div class="p-4">
+                        <h5 class="font-bold text-gray-800 text-sm line-clamp-1 mb-1">${b.judul}</h5>
+                        <p class="text-xs text-gray-500 line-clamp-2">${b.deskripsi}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderAllTables() {
+            const beritaBody = document.getElementById('table-berita-body');
+            beritaBody.innerHTML = state.berita.map(b => `
+                <tr>
+                    <td class="p-3">
+                        <img src="${b.foto || 'https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?auto=format&fit=crop&w=100&q=80'}" class="w-12 h-12 object-cover rounded-lg border border-gray-200">
+                    </td>
+                    <td class="p-4 font-medium">${b.tanggal}</td>
+                    <td class="p-4 font-semibold text-slate-800">${b.judul}</td>
+                    <td class="p-4">${b.deskripsi}</td>
+                    <td class="p-4 text-center space-x-2">
+                        <button onclick="editData('berita', ${b.id})" class="text-blue-600 hover:text-blue-800"><i class="fa-solid fa-pen-to-square"></i></button>
+                        <button onclick="deleteData('berita', ${b.id})" class="text-red-600 hover:text-red-800"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+
+            const wargaBody = document.getElementById('table-warga-body');
+            wargaBody.innerHTML = state.warga.map(w => `
+                <tr>
+                    <td class="p-4 font-semibold text-slate-800">${w.nama}</td>
+                    <td class="p-4 font-medium">${w.jumlah} Jiwa</td>
+                    <td class="p-4 text-center space-x-2">
+                        <button onclick="editData('warga', ${w.id})" class="text-blue-600 hover:text-blue-800"><i class="fa-solid fa-pen-to-square"></i></button>
+                        <button onclick="deleteData('warga', ${w.id})" class="text-red-600 hover:text-red-800"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+
+            const pekerjaanBody = document.getElementById('table-pekerjaan-body');
+            pekerjaanBody.innerHTML = state.pekerjaan.map(p => `
+                <tr>
+                    <td class="p-4 font-semibold text-slate-800">${p.nama}</td>
+                    <td class="p-4 font-medium text-emerald-600">Rp ${p.penghasilan.toLocaleString('id-ID')}</td>
+                    <td class="p-4 text-center space-x-2">
+                        <button onclick="editData('pekerjaan', ${p.id})" class="text-blue-600 hover:text-blue-800"><i class="fa-solid fa-pen-to-square"></i></button>
+                        <button onclick="deleteData('pekerjaan', ${p.id})" class="text-red-600 hover:text-red-800"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+
+            const bB = document.getElementById('table-bantuan-body');
+            bB.innerHTML = state.bantuan.map(b => `
+                <tr>
+                    <td class="p-4 font-semibold text-slate-800">${b.nama}</td>
+                    <td class="p-4"><span class="bg-slate-100 text-slate-700 px-2 py-1 rounded text-xs font-medium">${b.jenis}</span></td>
+                    <td class="p-4 font-medium">${b.penerima} KK</td>
+                    <td class="p-4 text-center space-x-2">
+                        <button onclick="editData('bantuan', ${b.id})" class="text-blue-600 hover:text-blue-800"><i class="fa-solid fa-pen-to-square"></i></button>
+                        <button onclick="deleteData('bantuan', ${b.id})" class="text-red-600 hover:text-red-800"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // FUNGSI PROSES CONVERT FILE GAMBAR KE STR-BASE64
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                // Batasi agar ukuran file tidak terlalu besar (Max 1.5MB rekomendasinya agar tidak memenuhi kuota localStorage browser)
+                if (file.size > 1500000) { 
+                    alert("Ukuran gambar terlalu besar! Pilih foto di bawah 1.5 MB.");
+                    event.target.value = ""; // Reset input file
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentUploadedPhotoBase64 = e.target.result; // Menyimpan teks Base64
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function openModal(type, dataId = null) {
+            document.getElementById('crud-modal').classList.remove('hidden');
+            document.getElementById('form-type').value = type;
+            document.getElementById('form-id').value = dataId || '';
+            
+            const inputsContainer = document.getElementById('dynamic-inputs');
+            inputsContainer.innerHTML = '';
+
+            let isEdit = dataId !== null;
+            let currentData = isEdit ? state[type].find(item => item.id == dataId) : null;
+            
+            // Reset state penampung berkas tiap modal dibuka
+            currentUploadedPhotoBase64 = isEdit ? currentData.foto : "";
+
+            document.getElementById('modal-title').innerText = (isEdit ? 'Ubah ' : 'Tambah ') + type.toUpperCase();
+
+            // MODIFIKASI: Mengubah input dari type="url" ke type="file"
+            if (type === 'berita') {
+                inputsContainer.innerHTML = `
+                    <div><label class="block text-xs font-semibold text-gray-600 mb-1">Tanggal</label><input type="date" id="inp-tanggal" value="${isEdit ? currentData.tanggal : ''}" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-emerald-500"></div>
+                    <div><label class="block text-xs font-semibold text-gray-600 mb-1">Judul Kegiatan</label><input type="text" id="inp-judul" value="${isEdit ? currentData.judul : ''}" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-emerald-500" placeholder="Contoh: Kerja Bakti"></div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Unggah Foto Kegiatan (.jpg/.png)</label>
+                        <input type="file" id="inp-foto-file" accept="image/*" onchange="handleFileSelect(event)" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
+                        ${isEdit ? `<p class="text-[11px] text-gray-400 mt-1">*Biarkan kosong jika tidak ingin mengubah foto lama</p>` : ''}
+                    </div>
+                    <div><label class="block text-xs font-semibold text-gray-600 mb-1">Deskripsi / Lokasi</label><textarea id="inp-deskripsi" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-emerald-500" placeholder="Detail kegiatan...">${isEdit ? currentData.deskripsi : ''}</textarea></div>
+                `;
+            } else if (type === 'warga') {
+                inputsContainer.innerHTML = `
+                    <div><label class="block text-xs font-semibold text-gray-600 mb-1">Nama RT / Wilayah</label><input type="text" id="inp-nama" value="${isEdit ? currentData.nama : ''}" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-emerald-500" placeholder="Contoh: RT 01 / RW 02"></div>
+                    <div><label class="block text-xs font-semibold text-gray-600 mb-1">Jumlah Warga (Jiwa)</label><input type="number" id="inp-jumlah" value="${isEdit ? currentData.jumlah : ''}" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-emerald-500" placeholder="0"></div>
+                `;
+            } else if (type === 'pekerjaan') {
+                inputsContainer.innerHTML = `
+                    <div><label class="block text-xs font-semibold text-gray-600 mb-1">Nama Pekerjaan</label><input type="text" id="inp-nama" value="${isEdit ? currentData.nama : ''}" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-emerald-500" placeholder="Contoh: Buruh Harian"></div>
+                    <div><label class="block text-xs font-semibold text-gray-600 mb-1">Rata-rata Penghasilan (Rp)</label><input type="number" id="inp-penghasilan" value="${isEdit ? currentData.penghasilan : ''}" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-emerald-500" placeholder="0"></div>
+                `;
+            } else if (type === 'bantuan') {
+                inputsContainer.innerHTML = `
+                    <div><label class="block text-xs font-semibold text-gray-600 mb-1">Nama Program Bantuan</label><input type="text" id="inp-nama" value="${isEdit ? currentData.nama : ''}" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-emerald-500" placeholder="Contoh: BLT BBM"></div>
+                    <div><label class="block text-xs font-semibold text-gray-600 mb-1">Jenis Bantuan</label><input type="text" id="inp-jenis" value="${isEdit ? currentData.jenis : ''}" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-emerald-500" placeholder="Contoh: Sembako / Tunai"></div>
+                    <div><label class="block text-xs font-semibold text-gray-600 mb-1">Jumlah Penerima (KK)</label><input type="number" id="inp-penerima" value="${isEdit ? currentData.penerima : ''}" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-emerald-500" placeholder="0"></div>
+                `;
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('crud-modal').classList.add('hidden');
+        }
+
+        function saveData(event) {
+            event.preventDefault();
+            const type = document.getElementById('form-type').value;
+            const id = document.getElementById('form-id').value;
+
+            let newDataObj = {};
+
+            if (type === 'berita') {
+                newDataObj = { 
+                    tanggal: document.getElementById('inp-tanggal').value, 
+                    judul: document.getElementById('inp-judul').value, 
+                    // Mengambil nilai variabel Base64 hasil convert berkas lokal, jika tidak upload maka pakai default placeholder
+                    foto: currentUploadedPhotoBase64 || 'https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?auto=format&fit=crop&w=500&q=80',
+                    deskripsi: document.getElementById('inp-deskripsi').value 
+                };
+            } else if (type === 'warga') {
+                newDataObj = { nama: document.getElementById('inp-nama').value, jumlah: parseInt(document.getElementById('inp-jumlah').value) };
+            } else if (type === 'pekerjaan') {
+                newDataObj = { nama: document.getElementById('inp-nama').value, penghasilan: parseInt(document.getElementById('inp-penghasilan').value) };
+            } else if (type === 'bantuan') {
+                newDataObj = { nama: document.getElementById('inp-nama').value, jenis: document.getElementById('inp-jenis').value, penerima: parseInt(document.getElementById('inp-penerima').value) };
+            }
+
+            if (id) {
+                const index = state[type].findIndex(item => item.id == id);
+                newDataObj.id = parseInt(id);
+                state[type][index] = newDataObj;
+            } else {
+                newDataObj.id = Date.now();
+                state[type].push(newDataObj);
+            }
+
+            simpanKeLocalStorage();
+            closeModal();
+            renderAllTables();
+            updateDashboardStats();
+            renderDashboardGaleri();
+            updateCharts();
+        }
+
+        function editData(type, id) {
+            openModal(type, id);
+        }
+
+        function deleteData(type, id) {
+            if(confirm("Apakah Anda yakin ingin menghapus data ini?")) {
+                state[type] = state[type].filter(item => item.id !== id);
+                simpanKeLocalStorage();
+                renderAllTables();
+                updateDashboardStats();
+                renderDashboardGaleri();
+                updateCharts();
+            }
+        }
+
+        // --- GRAPHICS ---
+        function initCharts() {
+            const ctxPek = document.getElementById('chartPekerjaan').getContext('2d');
+            chartPek = new Chart(ctxPek, {
+                type: 'bar',
+                data: {
+                    labels: state.pekerjaan.map(p => p.nama),
+                    datasets: [{
+                        label: 'Rata-rata Penghasilan (Rp)',
+                        data: state.pekerjaan.map(p => p.penghasilan),
+                        backgroundColor: '#f59e0b',
+                        borderRadius: 6
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            const ctxBan = document.getElementById('chartBantuan').getContext('2d');
+            chartBan = new Chart(ctxBan, {
+                type: 'doughnut',
+                data: {
+                    labels: state.bantuan.map(b => b.nama),
+                    datasets: [{
+                        data: state.bantuan.map(b => b.penerima),
+                        backgroundColor: ['#10b981', '#3b82f6', '#8b5cf6', '#ec4899', '#f43f5e']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+
+        function updateCharts() {
+            if (chartPek && chartBan) {
+                chartPek.data.labels = state.pekerjaan.map(p => p.nama);
+                chartPek.data.datasets[0].data = state.pekerjaan.map(p => p.penghasilan);
+                chartPek.update();
+
+                chartBan.data.labels = state.bantuan.map(b => b.nama);
+                chartBan.data.datasets[0].data = state.bantuan.map(b => b.penerima);
+                chartBan.update();
+            }
+        }
+    </script>
+</body>
+</html>
